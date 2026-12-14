@@ -1,0 +1,116 @@
+name: industrialai-kit
+x-app: &app
+  image: industrialai-kit:31221da
+  restart: unless-stopped
+  init: true
+  user: "10001:10001"
+  read_only: true
+  tmpfs: [/tmp:mode=1777]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [backend]
+  depends_on:
+    database: {condition: service_healthy}
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+x-site: &site
+  INDUSTRIAL_CONFIG: /var/lib/industrial-config
+  INDUSTRIAL_PLC_ENDPOINTS: ${PLC_ENDPOINT:-127.0.0.1:4840}
+  PLC_URL: opc.tcp://${PLC_ENDPOINT:-127.0.0.1:4840}
+services:
+  database:
+    image: timescale/timescaledb-ha:pg16.16-ts2.32.3
+    environment: {POSTGRES_USER: postgres, POSTGRES_DB: postgres, POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password, TZ: UTC}
+    restart: unless-stopped
+    secrets: [postgres_password]
+    volumes: [database_data:/home/postgres/pgdata/data]
+    networks: [backend]
+    shm_size: 512mb
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, postgres, -h, "127.0.0.1"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  bootstrap:
+    <<: *app
+    profiles: [setup]
+    restart: "no"
+    build: .
+    volumes: ["./setup:/setup:ro"]
+    command: [python, -B, /setup/bootstrap.py]
+    secrets: [postgres_password, plc_ai, plc_memory, plc_graph_writer, plc_program_importer, plc_collector]
+  ollama:
+    image: ollama/ollama@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
+    restart: unless-stopped
+    gpus: all
+    environment: {OLLAMA_HOST: "0.0.0.0:11434", OLLAMA_CONTEXT_LENGTH: "32768", OLLAMA_NUM_PARALLEL: "1", OLLAMA_NO_CLOUD: "1"}
+    volumes: [ollama_models:/root/.ollama]
+    networks: [backend, outbound]
+  agent:
+    <<: *app
+    environment: *site
+    command: [sleep, infinity]
+    secrets: [plc_ai, plc_memory]
+    networks: [backend, outbound]
+    volumes: [industrial_config:/var/lib/industrial-config:ro]
+  dashboard:
+    <<: *app
+    ports: ["127.0.0.1:${UI_PORT:-8765}:8765"]
+    networks: [backend, dashboard_ui]
+    secrets: [plc_ai]
+    environment:
+      <<: *site
+      INDUSTRIAL_DASHBOARD_ACCESS: local
+      PROGRAM_SOCKET: /var/lib/iai-inbox/import.sock
+      GRAPH_PROGRESS: /var/lib/iai-progress/graph.json
+    volumes:
+      - industrial_config:/var/lib/industrial-config
+      - industrial_admin:/var/lib/industrial-admin
+      - program_inbox:/var/lib/iai-inbox:ro
+      - program_progress:/var/lib/iai-progress:ro
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health',timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  collector:
+    <<: *app
+    profiles: [acquisition]
+    command: [python, -u, collector.py]
+    environment: *site
+    secrets: [plc_collector]
+    networks: [backend, outbound]
+    volumes: [industrial_config:/var/lib/industrial-config]
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+  importer:
+    <<: *app
+    command: [python, -u, watch_import.py]
+    environment: {PROGRAM_SOCKET: /var/lib/iai-inbox/import.sock}
+    secrets: [plc_program_importer]
+    volumes: ["./exports:/exports:ro", program_inbox:/var/lib/iai-inbox]
+  graph:
+    <<: *app
+    command: [python, -u, graph_worker.py]
+    environment: {GRAPH_PROGRESS: /var/lib/iai-progress/graph.json}
+    secrets: [plc_graph_writer]
+    volumes: [program_progress:/var/lib/iai-progress]
+networks:
+  backend: {internal: true}
+  dashboard_ui: {}
+  outbound: {}
+volumes:
+  database_data:
+  industrial_config:
+  industrial_admin:
+  program_inbox:
+  program_progress:
+  ollama_models:
+secrets:
+  postgres_password: {file: ./secrets/postgres_password.txt}
+  plc_ai: {file: ./secrets/plc_ai.txt}
+  plc_memory: {file: ./secrets/plc_memory.txt}
+  plc_collector: {file: ./secrets/plc_collector.txt}
+  plc_program_importer: {file: ./secrets/plc_program_importer.txt}
+  plc_graph_writer: {file: ./secrets/plc_graph_writer.txt}

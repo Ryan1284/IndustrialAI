@@ -1,0 +1,105 @@
+[
+  {
+    "instruction": "COUNTER",
+    "summary": "Classic ladder COUNTER structure; interpret status bits in context of the instruction and preset.",
+    "members": {
+      "CD": "Count-down enable for CTD.",
+      "CU": "Last evaluated count-up rung condition.",
+      "DN": "Done/preset reached status, not DataNotValid or arithmetic fault. A zero preset and zero accumulator are consistent with DN true when evaluated.",
+      "OV": "Count exceeded signed DINT upper limit.",
+      "UN": "Count exceeded signed DINT lower limit.",
+      "ACC": "Accumulated count of transitions; may be reset or written.",
+      "PRE": "Count threshold."
+    },
+    "source_url": "https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/instruction-set/timer-and-counter-instructions/count-up--ctu-.html",
+    "source_version": "39.00"
+  },
+  {
+    "instruction": "CPT",
+    "summary": "Evaluates expression when rung enabled and stores result in destination. Destination name does not imply processor fault status.",
+    "members": {},
+    "source_url": "https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/instruction-set/compute-math-instructions/compute--cpt-.html",
+    "source_version": "39.00"
+  },
+  {
+    "instruction": "CTU",
+    "summary": "Count once per false-to-true rung transition. Preset does not stop subsequent counting. RES or external/member writes can change state.",
+    "members": {
+      "CD": "Count-down enable for CTD.",
+      "CU": "Last evaluated count-up rung condition.",
+      "DN": "Done/preset reached status, not DataNotValid or arithmetic fault. A zero preset and zero accumulator are consistent with DN true when evaluated.",
+      "OV": "Count exceeded signed DINT upper limit.",
+      "UN": "Count exceeded signed DINT lower limit.",
+      "ACC": "Accumulated count of transitions; may be reset or written.",
+      "PRE": "Count threshold."
+    },
+    "source_url": "https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/instruction-set/timer-and-counter-instructions/count-up--ctu-.html",
+    "source_version": "39.00"
+  },
+  {
+    "instruction": "MUL",
+    "summary": "When enabled, multiplies the two source values and writes destination; datatype rules matter.",
+    "members": {},
+    "source_url": "https://www.rockwellautomation.com/en-in/docs/studio-5000-logix-designer/39-00/contents-ditamap/instruction-set/compute-math-instructions/multiply--mul-.html",
+    "source_version": "39.00"
+  },
+  {
+    "instruction": "NE",
+    "summary": "Numeric comparison for inequality; formerly NEQ before mnemonic change in v36. Does not itself write a tag.",
+    "members": {},
+    "source_url": "https://www.rockwellautomation.com/en-fi/docs/studio-5000-logix-designer/37-00/contents-ditamap/instruction-set/compare-instructions/not-equal-to--ne-.html",
+    "source_version": "37.00"
+  },
+  {
+    "instruction": "RTO",
+    "summary": "Retentive on-delay; accumulated time is retained across disabled conditions; reset separately.",
+    "members": {
+      "DN": "Instruction-dependent done state; for TON set at completion; for TOF cleared at completion of off-delay.",
+      "EN": "Last evaluated rung input condition.",
+      "TT": "Timing in progress.",
+      "ACC": "Elapsed time in milliseconds for classic TIMER.",
+      "PRE": "Preset milliseconds for classic TIMER."
+    },
+    "source_url": "https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/instruction-set/timer-and-counter-instructions/retentive-timer-on--rto-.html",
+    "source_version": "39.00"
+  },
+  {
+    "instruction": "TIMER",
+    "summary": "Classic TIMER structure, not TIMER_T or FBD timer structures. DN depends on the instruction.",
+    "members": {
+      "DN": "Instruction-dependent done state; for TON set at completion; for TOF cleared at completion of off-delay.",
+      "EN": "Last evaluated rung input condition.",
+      "TT": "Timing in progress.",
+      "ACC": "Elapsed time in milliseconds for classic TIMER.",
+      "PRE": "Preset milliseconds for classic TIMER."
+    },
+    "source_url": "https://www.rockwellautomation.com/en-id/docs/studio-5000-logix-designer/37-02/contents-ditamap/instruction-set/timer-and-counter-instructions/timer-on-delay--ton-.html",
+    "source_version": "37.02"
+  },
+  {
+    "instruction": "TOF",
+    "summary": "Off-delay: DN is set while rung true, remains set during off-delay and clears when elapsed ACC reaches PRE. Classic TIMER.ACC increases during off-delay, not down.",
+    "members": {
+      "DN": "Instruction-dependent done state; for TON set at completion; for TOF cleared at completion of off-delay.",
+      "EN": "Last evaluated rung input condition.",
+      "TT": "Timing in progress.",
+      "ACC": "Elapsed time in milliseconds for classic TIMER.",
+      "PRE": "Preset milliseconds for classic TIMER."
+    },
+    "source_url": "https://www.rockwellautomation.com/en-ca/docs/studio-5000-logix-designer/37-00/contents-ditamap/instruction-set/timer-and-counter-instructions/timer-off-delay--tof-.html",
+    "source_version": "37.00"
+  },
+  {
+    "instruction": "TON",
+    "summary": "Nonretentive on-delay; accumulates while enabled; false rung resets normal timer state.",
+    "members": {
+      "DN": "Instruction-dependent done state; for TON set at completion; for TOF cleared at completion of off-delay.",
+      "EN": "Last evaluated rung input condition.",
+      "TT": "Timing in progress.",
+      "ACC": "Elapsed time in milliseconds for classic TIMER.",
+      "PRE": "Preset milliseconds for classic TIMER."
+    },
+    "source_url": "https://www.rockwellautomation.com/en-id/docs/studio-5000-logix-designer/37-02/contents-ditamap/instruction-set/timer-and-counter-instructions/timer-on-delay--ton-.html",
+    "source_version": "37.02"
+  }
+]

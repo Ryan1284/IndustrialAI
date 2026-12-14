@@ -1,0 +1,27 @@
+<RSLogix5000Content TargetType="Controller">
+<Controller Name="TestBed" ProcessorType="5069-L330ERM" MajorRev="37" MinorRev="13">
+<Tags>
+<Tag Name="A" DataType="DINT"/><Tag Name="B" DataType="DINT"/>
+<Tag Name="Alias" TagType="Alias" AliasFor="A"/>
+<Tag Name="Unit" DataType="Assembly" Dimensions="2"/>
+<Tag Name="Left" DataType="Convert"/><Tag Name="Right" DataType="Convert"/>
+<Tag Name="X" DataType="DINT"/><Tag Name="Y" DataType="DINT"/>
+<Tag Name="Z" DataType="DINT"/><Tag Name="Buf" DataType="DINT" Dimensions="4"/>
+</Tags>
+<DataTypes><DataType Name="Assembly"><Members><Member Name="Value" DataType="DINT"/></Members></DataType></DataTypes>
+<AddOnInstructionDefinitions><AddOnInstructionDefinition Name="Convert">
+<Parameters><Parameter Name="Src" DataType="DINT" Usage="Input" Required="true"/>
+<Parameter Name="Result" TagType="Alias" AliasFor="Temp" Usage="Output" Required="true"/></Parameters>
+<LocalTags><LocalTag Name="Temp" DataType="DINT"/></LocalTags>
+<Routines><Routine Name="Logic" Type="RLL"><RLLContent>
+<Rung Number="0"><Text>MOV(Src,Temp);</Text></Rung></RLLContent></Routine></Routines>
+</AddOnInstructionDefinition></AddOnInstructionDefinitions>
+<Programs><Program Name="P" MainRoutineName="Main"><Routines><Routine Name="Main" Type="RLL">
+<RLLContent><Rung Number="0"><Text>MOV(Alias,B);</Text></Rung>
+<Rung Number="1"><Text>Convert(Left,B,Unit[1].Value);</Text></Rung>
+<Rung Number="2"><Text>Convert(Right,X,Y);</Text></Rung>
+<Rung Number="3"><Text>FLL(Y,Buf[0],2);</Text></Rung>
+<Rung Number="4"><Text>JSR(Sub,0);</Text></Rung>
+</RLLContent></Routine><Routine Name="Sub" Type="RLL"/></Routines></Program></Programs>
+<Tasks><Task Name="Continuous"><ScheduledPrograms><ScheduledProgram Name="P"/></ScheduledPrograms></Task></Tasks>
+</Controller></RSLogix5000Content>
